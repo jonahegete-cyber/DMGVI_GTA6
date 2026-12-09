@@ -2,6 +2,7 @@ using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,6 +23,7 @@ public partial class MainWindow : Window
         PopulateQualityOptions();
         LoadSettings();
         RefreshStatus();
+        RefreshDeviceInfo();
     }
 
     private ComboBox[] SettingCombos() =>
@@ -100,6 +102,68 @@ public partial class MainWindow : Window
         }
 
         return null;
+    }
+
+
+    private void RefreshDeviceInfo()
+    {
+        DeviceOsText.Text = Environment.OSVersion.VersionString;
+        DeviceCpuText.Text = $"{Environment.ProcessorCount} logical processor(s)";
+        long memoryBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        DeviceMemoryText.Text = memoryBytes > 0
+            ? $"{memoryBytes / 1024d / 1024d / 1024d:0.0} GB available to Windows"
+            : "Memory information unavailable";
+    }
+
+    private void CheckControllerButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var connected = new List<int>();
+            for (uint slot = 0; slot < 4; slot++)
+            {
+                if (XInputGetState(slot, out _) == 0)
+                    connected.Add((int)slot + 1);
+            }
+
+            ControllerStatusText.Text = connected.Count > 0
+                ? $"XInput controller detected in slot(s): {string.Join(", ", connected)}"
+                : "No XInput controller detected. Connect a controller and try again.";
+        }
+        catch (DllNotFoundException)
+        {
+            ControllerStatusText.Text = "Windows XInput component was not found.";
+        }
+        catch (EntryPointNotFoundException)
+        {
+            ControllerStatusText.Text = "This Windows XInput version is unavailable.";
+        }
+        catch (Exception ex)
+        {
+            ControllerStatusText.Text = $"Controller check failed: {ex.Message}";
+        }
+    }
+
+    [DllImport("xinput1_4.dll", EntryPoint = "XInputGetState", ExactSpelling = true)]
+    private static extern uint XInputGetState(uint userIndex, out XInputState state);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct XInputState
+    {
+        public uint PacketNumber;
+        public XInputGamepad Gamepad;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct XInputGamepad
+    {
+        public ushort Buttons;
+        public byte LeftTrigger;
+        public byte RightTrigger;
+        public short ThumbLX;
+        public short ThumbLY;
+        public short ThumbRX;
+        public short ThumbRY;
     }
 
     private void GameFolderButton_Click(object sender, RoutedEventArgs e)
