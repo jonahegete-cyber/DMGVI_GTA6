@@ -34,7 +34,12 @@ jobs:
           set -euo pipefail
           APP="build/MacBridge.app"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-          swiftc -parse-as-library -O -framework SwiftUI -framework AppKit -framework UniformTypeIdentifiers Launcher/MacBridgeApp.swift -o "$APP/Contents/MacOS/MacBridge"
+          # Compile for macOS 13.0 explicitly. Build both Apple Silicon and Intel,
+          # then combine them into one universal executable.
+          swiftc -parse-as-library -O -target arm64-apple-macosx13.0 -framework SwiftUI -framework AppKit -framework UniformTypeIdentifiers Launcher/MacBridgeApp.swift -o "$APP/Contents/MacOS/MacBridge-arm64"
+          swiftc -parse-as-library -O -target x86_64-apple-macosx13.0 -framework SwiftUI -framework AppKit -framework UniformTypeIdentifiers Launcher/MacBridgeApp.swift -o "$APP/Contents/MacOS/MacBridge-x86_64"
+          lipo -create "$APP/Contents/MacOS/MacBridge-arm64" "$APP/Contents/MacOS/MacBridge-x86_64" -output "$APP/Contents/MacOS/MacBridge"
+          rm "$APP/Contents/MacOS/MacBridge-arm64" "$APP/Contents/MacOS/MacBridge-x86_64"
           cat > "$APP/Contents/Info.plist" <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
