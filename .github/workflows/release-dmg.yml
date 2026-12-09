@@ -1,0 +1,100 @@
+name: Build and release MacBridge DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Launcher/**"
+      - ".github/workflows/release-dmg.yml"
+      - "MacBridge-Phase1.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract and test Phase 1 Swift package
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, shutil, zipfile
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "macbridge-phase1"
+          root.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile("MacBridge-Phase1.zip") as archive:
+              for item in archive.infolist():
+                  target = (root / item.filename).resolve()
+                  if target != root and root.resolve() not in target.parents:
+                      raise SystemExit("Unsafe archive path: " + item.filename)
+                  if item.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with archive.open(item) as src, target.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+          package = root / "MacBridge"
+          if not (package / "Package.swift").is_file():
+              raise SystemExit("Swift package manifest missing")
+          print(package)
+          PY
+          cd "$RUNNER_TEMP/macbridge-phase1/MacBridge"
+          swift test
+          swift build -c release
+
+      - name: Build macOS app bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="build/MacBridge.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          swiftc -O -framework SwiftUI -framework AppKit -framework UniformTypeIdentifiers Launcher/MacBridgeApp.swift -o "$APP/Contents/MacOS/MacBridge"
+          cat > "$APP/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleName</key><string>MacBridge</string>
+          <key>CFBundleDisplayName</key><string>MacBridge</string>
+          <key>CFBundleIdentifier</key><string>dev.macbridge.launcher</string>
+          <key>CFBundleExecutable</key><string>MacBridge</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>0.2.0</string>
+          <key>CFBundleVersion</key><string>2</string>
+          <key>LSMinimumSystemVersion</key><string>13.0</string>
+          <key>NSHighResolutionCapable</key><true/>
+          <key>NSPrincipalClass</key><string>NSApplication</string>
+          </dict></plist>
+          PLIST
+          plutil -lint "$APP/Contents/Info.plist"
+          test -x "$APP/Contents/MacOS/MacBridge"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+
+      - name: Create and verify DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp -R build/MacBridge.app dist/
+          ln -s /Applications dist/Applications
+          hdiutil create -volname "MacBridge 0.2.0" -srcfolder dist -ov -format UDZO MacBridge-0.2.0-macOS.dmg
+          hdiutil verify MacBridge-0.2.0-macOS.dmg
+          shasum -a 256 MacBridge-0.2.0-macOS.dmg | tee MacBridge-0.2.0-macOS.dmg.sha256
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.2.0
+          name: MacBridge 0.2.0 – Early Access
+          target_commitish: ${{ github.sha }}
+          draft: false
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            MacBridge-0.2.0-macOS.dmg
+            MacBridge-0.2.0-macOS.dmg.sha256
