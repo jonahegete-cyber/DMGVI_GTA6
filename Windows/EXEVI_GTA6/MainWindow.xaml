@@ -25,9 +25,9 @@
        <TextBlock Text="GRAND THEFT&#10;AUTO VI" FontSize="52" FontWeight="ExtraBold" LineHeight="56" Margin="0,14,0,4"/><TextBlock Text="DMGVI_GTA6" Foreground="#FFD18F" FontSize="15" FontWeight="Bold"/>
        <TextBlock Text="A custom launcher interface, designed independently." Foreground="#E4EDF3" FontSize="15" Margin="0,10,0,24" TextWrapping="Wrap"/>
        <TextBlock Text="SELECTED GAME FOLDER" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GameFolderText" Text="No folder selected" Foreground="White" TextWrapping="Wrap" Margin="0,7,0,12"/>
-       <TextBlock Text="XBOX GAME FILE" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/>
-       <TextBlock x:Name="XboxFileText" Text="No Xbox game file selected" Foreground="White" TextWrapping="Wrap" Margin="0,7,0,12"/>
-       <Button Content="SELECT XBOX FILE" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Click="SelectXboxFileButton_Click" Margin="0,0,0,12"/>
+       <TextBlock Text="WINDOWS GAME EXECUTABLE" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/>
+       <TextBlock x:Name="GameExecutableText" Text="No .exe selected" Foreground="White" TextWrapping="Wrap" Margin="0,7,0,12"/>
+       <Button Content="SELECT GAME EXE" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Click="SelectGameExeButton_Click" Margin="0,0,0,12"/>
        <StackPanel Orientation="Horizontal"><Button Content="SELECT FOLDER" Style="{StaticResource QuietButton}" Click="GameFolderButton_Click"/><Button Content="OPEN FOLDER" Style="{StaticResource QuietButton}" Margin="8,0,0,0" Click="OpenGameFolderButton_Click"/></StackPanel>
        <TextBlock x:Name="StatusText" Text="Launcher ready." Foreground="#E4EDF3" FontSize="12" TextWrapping="Wrap" Margin="0,18,0,0"/>
       </StackPanel>
@@ -35,7 +35,7 @@
        <TextBlock Text="SYSTEM STATUS" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/><TextBlock Text="Installation" FontSize="22" FontWeight="Bold" Margin="0,7,0,18"/>
        <TextBlock Text="GAME FOLDER" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GameStatus" Text="Waiting for selection" TextWrapping="Wrap" Margin="0,6,0,16"/>
        <Separator Background="#536579"/><TextBlock Text="LAUNCHER" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold" Margin="0,15,0,0"/><TextBlock Text="Interface loaded" Margin="0,6,0,14"/>
-       <TextBlock Text="DMGVI_GTA6 uses its bundled darner.exe. Select your Xbox game file separately." Foreground="#FFD18F" FontSize="11" TextWrapping="Wrap"/>
+       <TextBlock Text="DMGVI_GTA6 starts the selected Windows game executable directly. Select the game .exe on this PC." Foreground="#FFD18F" FontSize="11" TextWrapping="Wrap"/>
       </StackPanel></Border>
      </Grid></Border>
     </Grid>
