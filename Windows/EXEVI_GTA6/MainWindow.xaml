@@ -1,17 +1,16 @@
 <Window x:Class="EXEVI_GTA6.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="EXEVI_GTA6" Width="1180" Height="780" MinWidth="980" MinHeight="680"
+        Title="EXEVI_GTA6" Width="1180" Height="760" MinWidth="980" MinHeight="660"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
-        Background="#090D14" Foreground="#F4F7FB" AllowsTransparency="False">
+        Background="#07111D" Foreground="#F5F7FA">
     <Window.Resources>
-        <SolidColorBrush x:Key="Panel" Color="#151E2B"/>
-        <SolidColorBrush x:Key="Panel2" Color="#1B2838"/>
-        <SolidColorBrush x:Key="Muted" Color="#91A0B4"/>
-        <SolidColorBrush x:Key="Accent" Color="#4BE0AE"/>
+        <SolidColorBrush x:Key="Panel" Color="#D9162635"/>
+        <SolidColorBrush x:Key="Muted" Color="#B8C6D5"/>
+        <SolidColorBrush x:Key="Accent" Color="#F5B45B"/>
         <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#07130F"/>
-            <Setter Property="Background" Value="#4BE0AE"/>
+            <Setter Property="Foreground" Value="#17120B"/>
+            <Setter Property="Background" Value="#F5B45B"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Padding" Value="24,13"/>
@@ -24,7 +23,7 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#7CECC7"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFD08B"/></Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -32,10 +31,11 @@
             </Setter>
         </Style>
         <Style x:Key="QuietButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#E7EDF5"/>
-            <Setter Property="Background" Value="#263548"/>
+            <Setter Property="Foreground" Value="#F3F5F7"/>
+            <Setter Property="Background" Value="#55304455"/>
             <Setter Property="Padding" Value="14,10"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="#668EA2B6"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style TargetType="ComboBox">
@@ -55,26 +55,27 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style x:Key="SectionLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#91A0B4"/>
+            <Setter Property="Foreground" Value="#B8C6D5"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#AEBBCC"/>
+            <Setter Property="Foreground" Value="#D5DFE9"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="18,12"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
     </Window.Resources>
-    <Border BorderBrush="#344255" BorderThickness="1" Background="#0C121C">
+
+    <Border BorderBrush="#536579" BorderThickness="1" Background="#07111D">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="66"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="44"/>
+                <RowDefinition Height="40"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="#111A27" BorderBrush="#29384A" BorderThickness="0,0,0,1"
+            <Border Grid.Row="0" Background="#E9091725" BorderBrush="#405267" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <Grid Margin="22,0">
                     <Grid.ColumnDefinitions>
@@ -86,7 +87,7 @@
                             Click="CloseButton_Click" VerticalAlignment="Center" Padding="16,9"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Text="EXEVI_GTA6" FontSize="17" FontWeight="ExtraBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="XBOX COMPATIBILITY LAUNCHER" FontSize="9" Foreground="#91A0B4"
+                        <TextBlock Text="COMMUNITY GAME LAUNCHER" FontSize="9" Foreground="#B8C6D5"
                                    FontWeight="Bold" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                     </StackPanel>
                     <Button x:Name="LaunchButton" Grid.Column="2" Content="▶  LAUNCH GAME"
@@ -95,54 +96,87 @@
                 </Grid>
             </Border>
 
-            <TabControl Grid.Row="1" x:Name="MainTabs" Background="#0C121C" BorderThickness="0"
-                        Padding="24,12" SelectedIndex="0">
+            <TabControl Grid.Row="1" x:Name="MainTabs" Background="#07111D" BorderThickness="0"
+                        Padding="24,8" SelectedIndex="0">
                 <TabItem Header="HOME">
-                    <Grid Margin="10,18,10,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.15*"/>
-                            <ColumnDefinition Width="0.85*"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="8,0,38,0">
-                            <TextBlock Text="GAME PROFILE  /  XBOX BUILD" Foreground="#4BE0AE"
-                                       FontSize="11" FontWeight="Bold"/>
-                            <TextBlock Text="GRAND THEFT&#10;AUTO VI" FontSize="55" FontWeight="ExtraBold"
-                                       LineHeight="58" Margin="0,18,0,8"/>
-                            <TextBlock Text="EXEVI_GTA6" Foreground="#4BE0AE" FontSize="15" FontWeight="Bold"/>
-                            <TextBlock Text="Your game. Your settings. One launcher." Foreground="#B8C5D5"
-                                       FontSize="16" Margin="0,13,0,28"/>
-                            <TextBlock Text="GAME FOLDER" Style="{StaticResource SectionLabel}"/>
-                            <TextBlock x:Name="GameFolderText" Text="Not selected" Foreground="#DCE5EF"
-                                       TextWrapping="Wrap" Margin="0,7,0,12"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
-                                <Button Content="SELECT GAME FOLDER" Style="{StaticResource QuietButton}"
-                                        Click="GameFolderButton_Click"/>
-                                <Button Content="OPEN FOLDER" Style="{StaticResource QuietButton}"
-                                        Margin="9,0,0,0" Click="OpenGameFolderButton_Click"/>
-                            </StackPanel>
-                            <TextBlock x:Name="StatusText" Text="Checking files..." Foreground="#AAB8C9"
-                                       TextWrapping="Wrap" FontSize="13"/>
-                        </StackPanel>
-
-                        <Border Grid.Column="1" Background="#151E2B" BorderBrush="#2C3B4F"
-                                BorderThickness="1" CornerRadius="12" Padding="24" VerticalAlignment="Center">
-                            <StackPanel>
-                                <TextBlock Text="SYSTEM STATUS" Style="{StaticResource SectionLabel}"/>
-                                <TextBlock Text="Installation" FontSize="21" FontWeight="Bold" Margin="0,7,0,20"/>
-                                <TextBlock Text="GAME FILES" Style="{StaticResource SectionLabel}"/>
-                                <TextBlock x:Name="GameStatus" Text="Waiting for folder" Foreground="#DCE5EF"
-                                           TextWrapping="Wrap" Margin="0,6,0,16"/>
-                                <Separator Background="#344255"/>
-                                <TextBlock Text="OPENSCARLETT" Style="{StaticResource SectionLabel}" Margin="0,16,0,0"/>
-                                <TextBlock x:Name="LayerStatus" Text="Not configured" Foreground="#DCE5EF"
-                                           TextWrapping="Wrap" Margin="0,6,0,12"/>
-                                <Button Content="SELECT OPENSCARLETT FOLDER" Style="{StaticResource QuietButton}"
-                                        HorizontalAlignment="Left" Click="LayerFolderButton_Click"/>
-                                <Separator Background="#344255" Margin="0,18,0,15"/>
-                                <TextBlock Text="Compatibility is not guaranteed. GTA VI has not been verified with OpenScarlett."
-                                           Foreground="#E8C77A" TextWrapping="Wrap" FontSize="12"/>
-                            </StackPanel>
-                        </Border>
+                    <Grid Margin="8,10,8,8" ClipToBounds="True">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#F2A46B" Offset="0"/>
+                                    <GradientStop Color="#D76F68" Offset="0.34"/>
+                                    <GradientStop Color="#346E82" Offset="0.66"/>
+                                    <GradientStop Color="#102C42" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Grid.Background>
+                            <Ellipse Width="230" Height="230" Fill="#FFFFC17A" Opacity="0.92"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,32,115,0"/>
+                            <Path Fill="#A84D5968" Data="M 0,320 C 160,230 250,280 390,220 C 520,160 650,250 790,185 C 920,125 1040,190 1200,130 L 1200,520 L 0,520 Z"
+                                  Stretch="Fill" VerticalAlignment="Bottom" Height="330"/>
+                            <Path Fill="#D93A5361" Data="M 0,370 C 170,300 260,350 430,285 C 590,225 730,315 870,255 C 1020,190 1100,245 1200,215 L 1200,520 L 0,520 Z"
+                                  Stretch="Fill" VerticalAlignment="Bottom" Height="260"/>
+                            <Border VerticalAlignment="Bottom" Height="190">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#C84E7180" Offset="0"/>
+                                        <GradientStop Color="#E817344B" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Path Stroke="#88D6D8D0" StrokeThickness="2" Opacity="0.45"
+                                  Data="M 0,400 C 160,380 250,420 390,395 C 540,370 690,420 850,390 C 1010,360 1110,400 1200,380"
+                                  Stretch="Fill" VerticalAlignment="Bottom" Height="150"/>
+                            <Border Background="#8B081522" CornerRadius="12" Margin="18" Padding="30">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.25*"/>
+                                        <ColumnDefinition Width="0.75*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="8,0,30,0">
+                                        <TextBlock Text="WELCOME  /  YOUR GAME STARTS HERE" Foreground="#FFD18F"
+                                                   FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock Text="GRAND THEFT&#10;AUTO VI" FontSize="54" FontWeight="ExtraBold"
+                                                   LineHeight="57" Margin="0,16,0,4"/>
+                                        <TextBlock Text="EXEVI_GTA6" Foreground="#FFD18F" FontSize="15" FontWeight="Bold"/>
+                                        <TextBlock Text="A custom launcher built by you." Foreground="#E4EDF3"
+                                                   FontSize="16" Margin="0,12,0,25"/>
+                                        <TextBlock Text="GAME FOLDER" Style="{StaticResource SectionLabel}"/>
+                                        <TextBlock x:Name="GameFolderText" Text="Not selected" Foreground="#F5F7FA"
+                                                   TextWrapping="Wrap" Margin="0,6,0,12"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="SELECT GAME FOLDER" Style="{StaticResource QuietButton}"
+                                                    Click="GameFolderButton_Click"/>
+                                            <Button Content="OPEN FOLDER" Style="{StaticResource QuietButton}"
+                                                    Margin="9,0,0,0" Click="OpenGameFolderButton_Click"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="StatusText" Text="Checking files..." Foreground="#E4EDF3"
+                                                   TextWrapping="Wrap" FontSize="12" Margin="0,18,0,0"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Background="#CC101D2A" BorderBrush="#66F5C78B"
+                                            BorderThickness="1" CornerRadius="10" Padding="22"
+                                            VerticalAlignment="Center">
+                                        <StackPanel>
+                                            <TextBlock Text="SYSTEM STATUS" Style="{StaticResource SectionLabel}"/>
+                                            <TextBlock Text="Installation" FontSize="21" FontWeight="Bold" Margin="0,7,0,18"/>
+                                            <TextBlock Text="GAME FILES" Style="{StaticResource SectionLabel}"/>
+                                            <TextBlock x:Name="GameStatus" Text="Waiting for folder" Foreground="#F2F5F8"
+                                                       TextWrapping="Wrap" Margin="0,6,0,15"/>
+                                            <Separator Background="#536579"/>
+                                            <TextBlock Text="OPENSCARLETT" Style="{StaticResource SectionLabel}" Margin="0,15,0,0"/>
+                                            <TextBlock x:Name="LayerStatus" Text="Not configured" Foreground="#F2F5F8"
+                                                       TextWrapping="Wrap" Margin="0,6,0,12"/>
+                                            <Button Content="SELECT OPENSCARLETT FOLDER" Style="{StaticResource QuietButton}"
+                                                    HorizontalAlignment="Left" Click="LayerFolderButton_Click"/>
+                                            <TextBlock Text="Compatibility is experimental. GTA VI has not been verified with OpenScarlett."
+                                                       Foreground="#FFD18F" TextWrapping="Wrap" FontSize="11" Margin="0,17,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </Grid>
                 </TabItem>
 
@@ -198,7 +232,7 @@
                                     <ComboBox x:Name="ResolutionCombo" Grid.Row="7" Grid.Column="1" SelectionChanged="Setting_SelectionChanged"/>
                                 </Grid>
                             </Border>
-                            <TextBlock Text="These preferences are saved by EXEVI_GTA6. They are not yet injected into the game: OpenScarlett/game-specific graphics configuration support is required before they can change in-game visuals."
+                            <TextBlock Text="These preferences are saved by EXEVI_GTA6. They are not yet injected into the game: game-specific graphics configuration support is required before they can change in-game visuals."
                                        Foreground="#E8C77A" TextWrapping="Wrap" FontSize="12" Margin="2,16,2,0"/>
                             <Button Content="SAVE SETTINGS" Style="{StaticResource PrimaryButton}"
                                     HorizontalAlignment="Right" Margin="0,16,0,0" Click="SaveSettingsButton_Click"/>
@@ -207,11 +241,11 @@
                 </TabItem>
             </TabControl>
 
-            <Border Grid.Row="2" Background="#111A27" BorderBrush="#29384A" BorderThickness="0,1,0,0" Padding="22,0">
+            <Border Grid.Row="2" Background="#E9091725" BorderBrush="#405267" BorderThickness="0,1,0,0" Padding="22,0">
                 <DockPanel>
-                    <TextBlock Text="EXEVI_GTA6  •  COMMUNITY PROJECT" Foreground="#4BE0AE"
+                    <TextBlock Text="EXEVI_GTA6  •  YOUR CUSTOM LAUNCHER" Foreground="#FFD18F"
                                FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="FooterText" Text="Ready" Foreground="#91A0B4"
+                    <TextBlock x:Name="FooterText" Text="Ready" Foreground="#B8C6D5"
                                FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                 </DockPanel>
             </Border>
