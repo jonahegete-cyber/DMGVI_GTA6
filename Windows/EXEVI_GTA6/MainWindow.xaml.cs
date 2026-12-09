@@ -98,16 +98,6 @@ public partial class MainWindow : Window
         return null;
     }
 
-    private void GameFolderButton_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFolderDialog { Title = "GTA-VI-Spielordner auswählen" };
-        if (dialog.ShowDialog() == true)
-        {
-            _gameFolder = dialog.FolderName;
-            RefreshStatus();
-        }
-    }
-
     private void LayerFolderButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog { Title = "OpenScarlett-Ordner auswählen" };
