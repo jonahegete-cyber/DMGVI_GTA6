@@ -1,0 +1,10 @@
+<Application x:Class="EXEVI_GTA6.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="#D9161D2B"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#FFB8C2D1"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#FF42D6A4"/>
+    </Application.Resources>
+</Application>
