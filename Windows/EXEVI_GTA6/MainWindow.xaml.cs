@@ -125,8 +125,8 @@ public partial class MainWindow : Window
             StatusText.Text = "OpenScarlett is running. The launcher remains responsive.";
             FooterText.Text = "Game process running";
 
-            var stdoutTask = CopyOutputAsync(process.StandardOutput, logFile);
-            var stderrTask = CopyOutputAsync(process.StandardError, logFile);
+            var stdoutTask = CopyOutputAsync(process.StandardOutput, logFile + ".stdout.txt");
+            var stderrTask = CopyOutputAsync(process.StandardError, logFile + ".stderr.txt");
             await process.WaitForExitAsync();
             await Task.WhenAll(stdoutTask, stderrTask);
 
