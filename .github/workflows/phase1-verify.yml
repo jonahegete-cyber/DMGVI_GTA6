@@ -1,0 +1,101 @@
+name: MacBridge Phase 1 verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "MacBridge-Phase1.zip"
+      - ".github/workflows/phase1-verify.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Swift package on macOS
+    runs-on: macos-14
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract project safely
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          archive = Path("MacBridge-Phase1.zip")
+          destination = Path(os.environ["RUNNER_TEMP"]) / "macbridge-phase1"
+          destination.mkdir(parents=True, exist_ok=True)
+
+          with zipfile.ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  target = (destination / info.filename).resolve()
+                  if target != destination and destination.resolve() not in target.parents:
+                      raise SystemExit(f"Unsafe ZIP path: {info.filename}")
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(info) as source, target.open("wb") as output:
+                          shutil.copyfileobj(source, output)
+
+          package = destination / "MacBridge" / "Package.swift"
+          if not package.is_file():
+              raise SystemExit("Package.swift was not found at MacBridge/Package.swift")
+          print(f"Extracted Swift package to {package.parent}")
+          PY
+
+      - name: Show Swift version and package
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/macbridge-phase1/MacBridge"
+          swift --version
+          swift package describe
+
+      - name: Run tests
+        id: test
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/macbridge-phase1/MacBridge"
+          set -o pipefail
+          swift test 2>&1 | tee "$RUNNER_TEMP/swift-test.log"
+
+      - name: Build release
+        id: build
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/macbridge-phase1/MacBridge"
+          set -o pipefail
+          swift build -c release 2>&1 | tee "$RUNNER_TEMP/swift-build.log"
+
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macbridge-phase1-verification-logs
+          path: |
+            ${{ runner.temp }}/swift-test.log
+            ${{ runner.temp }}/swift-build.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail if tests or build failed
+        if: always()
+        shell: bash
+        env:
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          if [[ "$TEST_OUTCOME" != "success" || "$BUILD_OUTCOME" != "success" ]]; then
+            echo "Verification failed: tests=$TEST_OUTCOME, build=$BUILD_OUTCOME"
+            exit 1
+          fi
+          echo "Swift tests and release build both succeeded."
