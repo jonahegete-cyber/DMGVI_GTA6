@@ -105,12 +105,16 @@ public partial class MainWindow : Window
     }
 
 
+    private TextBlock DeviceLabel(string name) =>
+        FindName(name) as TextBlock
+        ?? throw new InvalidOperationException($"XAML element '{name}' was not found.");
+
     private void RefreshDeviceInfo()
     {
-        DeviceOsText.Text = Environment.OSVersion.VersionString;
-        DeviceCpuText.Text = $"{Environment.ProcessorCount} logical processor(s)";
+        DeviceLabel("DeviceOsText").Text = Environment.OSVersion.VersionString;
+        DeviceLabel("DeviceCpuText").Text = $"{Environment.ProcessorCount} logical processor(s)";
         long memoryBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-        DeviceMemoryText.Text = memoryBytes > 0
+        DeviceLabel("DeviceMemoryText").Text = memoryBytes > 0
             ? $"{memoryBytes / 1024d / 1024d / 1024d:0.0} GB available to Windows"
             : "Memory information unavailable";
     }
@@ -126,21 +130,21 @@ public partial class MainWindow : Window
                     connected.Add((int)slot + 1);
             }
 
-            ControllerStatusText.Text = connected.Count > 0
+            DeviceLabel("ControllerStatusText").Text = connected.Count > 0
                 ? $"XInput controller detected in slot(s): {string.Join(", ", connected)}"
                 : "No XInput controller detected. Connect a controller and try again.";
         }
         catch (DllNotFoundException)
         {
-            ControllerStatusText.Text = "Windows XInput component was not found.";
+            DeviceLabel("ControllerStatusText").Text = "Windows XInput component was not found.";
         }
         catch (EntryPointNotFoundException)
         {
-            ControllerStatusText.Text = "This Windows XInput version is unavailable.";
+            DeviceLabel("ControllerStatusText").Text = "This Windows XInput version is unavailable.";
         }
         catch (Exception ex)
         {
-            ControllerStatusText.Text = $"Controller check failed: {ex.Message}";
+            DeviceLabel("ControllerStatusText").Text = $"Controller check failed: {ex.Message}";
         }
     }
 
