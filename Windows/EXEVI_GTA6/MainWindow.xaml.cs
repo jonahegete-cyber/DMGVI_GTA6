@@ -15,7 +15,7 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "DMGVI_GTA6", "settings.json");
     private string _gameFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-    private string _gameExecutable = string.Empty;
+    private string _xboxFile = string.Empty;
     private bool _loadingSettings;
 
     public MainWindow()
@@ -47,8 +47,8 @@ public partial class MainWindow : Window
     private void RefreshStatus()
     {
         GameFolderText.Text = _gameFolder;
-        if (FindName("GameExecutableText") is TextBlock executableLabel)
-            executableLabel.Text = string.IsNullOrWhiteSpace(_gameExecutable) ? "No .exe selected" : _gameExecutable;
+        if (FindName("XboxFileText") is TextBlock xboxLabel)
+            xboxLabel.Text = string.IsNullOrWhiteSpace(_xboxFile) ? "No Xbox game file selected" : _xboxFile;
         bool exists = Directory.Exists(_gameFolder);
         GameStatus.Text = exists ? "Folder selected and accessible" : "Folder is not available";
         StatusText.Text = exists ? "Folder selected. Launcher interface is ready." : "Select a folder to configure the launcher.";
@@ -57,53 +57,55 @@ public partial class MainWindow : Window
 
     private void LaunchButton_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
+        string darnerPath = Path.Combine(AppContext.BaseDirectory, "darner.exe");
+        if (!File.Exists(darnerPath))
         {
-            StatusText.Text = "Select the game's Windows executable first.";
-            FooterText.Text = "GAME EXE NOT SELECTED";
-            MessageBox.Show(
-                "Choose the actual Windows game .exe with SELECT GAME EXE. DMGVI_GTA6 will then start that file directly.",
-                "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("The bundled darner.exe is missing. Reinstall DMGVI_GTA6 from its official release ZIP.",
+                "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(_xboxFile) || !File.Exists(_xboxFile))
+        {
+            StatusText.Text = "Select the Xbox game file first.";
+            FooterText.Text = "XBOX FILE NOT SELECTED";
+            MessageBox.Show("Choose your Xbox game file with SELECT XBOX FILE.", "DMGVI_GTA6",
+                MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         try
         {
-            string? workingDirectory = Path.GetDirectoryName(_gameExecutable);
             var startInfo = new ProcessStartInfo
             {
-                FileName = _gameExecutable,
-                WorkingDirectory = string.IsNullOrWhiteSpace(workingDirectory)
-                    ? Environment.CurrentDirectory
-                    : workingDirectory,
-                UseShellExecute = true
+                FileName = darnerPath,
+                WorkingDirectory = AppContext.BaseDirectory,
+                UseShellExecute = false
             };
+            startInfo.ArgumentList.Add(_xboxFile);
             Process.Start(startInfo);
-            StatusText.Text = $"Started directly: {Path.GetFileName(_gameExecutable)}";
-            FooterText.Text = "GAME PROCESS STARTED";
+            StatusText.Text = "Started the bundled darner.exe with the selected Xbox file.";
+            FooterText.Text = "DARNER PROCESS STARTED";
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Could not start the selected game executable.";
+            StatusText.Text = "Could not start darner.exe.";
             FooterText.Text = "LAUNCH ERROR";
             MessageBox.Show(ex.Message, "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
-    private void SelectGameExeButton_Click(object sender, RoutedEventArgs e)
+    private void SelectXboxFileButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Select the Windows game executable",
-            Filter = "Windows applications (*.exe)|*.exe",
+            Title = "Select your Xbox game file",
+            Filter = "All files (*.*)|*.*",
             CheckFileExists = true,
             Multiselect = false
         };
-
         if (dialog.ShowDialog() == true)
         {
-            _gameExecutable = dialog.FileName;
-            _gameFolder = Path.GetDirectoryName(_gameExecutable) ?? _gameFolder;
+            _xboxFile = dialog.FileName;
             SaveSettings();
             RefreshStatus();
         }
@@ -230,7 +232,7 @@ public partial class MainWindow : Window
             var settings = new LauncherSettings
             {
                 GameFolder = _gameFolder,
-                GameExecutable = _gameExecutable,
+                XboxFile = _xboxFile,
                 Preset = (PresetCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "DEFAULT",
                 Texture = TextureCombo.SelectedItem?.ToString() ?? "DEFAULT",
                 Lighting = LightingCombo.SelectedItem?.ToString() ?? "DEFAULT",
@@ -256,11 +258,8 @@ public partial class MainWindow : Window
             if (settings is null) return;
             if (!string.IsNullOrWhiteSpace(settings.GameFolder) && Directory.Exists(settings.GameFolder))
                 _gameFolder = settings.GameFolder;
-            if (!string.IsNullOrWhiteSpace(settings.GameExecutable) && File.Exists(settings.GameExecutable))
-            {
-                _gameExecutable = settings.GameExecutable;
-                _gameFolder = Path.GetDirectoryName(_gameExecutable) ?? _gameFolder;
-            }
+            if (!string.IsNullOrWhiteSpace(settings.XboxFile) && File.Exists(settings.XboxFile))
+                _xboxFile = settings.XboxFile;
             SelectPreset(settings.Preset);
             SetSelection(TextureCombo, settings.Texture);
             SetSelection(LightingCombo, settings.Lighting);
@@ -301,7 +300,7 @@ public partial class MainWindow : Window
     private sealed class LauncherSettings
     {
         public string? GameFolder { get; set; }
-        public string? GameExecutable { get; set; }
+        public string? XboxFile { get; set; }
         public string? Preset { get; set; }
         public string? Texture { get; set; }
         public string? Lighting { get; set; }
