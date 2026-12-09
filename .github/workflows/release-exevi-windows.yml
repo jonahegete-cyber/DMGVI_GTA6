@@ -41,12 +41,12 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: EXEVI_GTA6-v0.2.0
-          name: EXEVI_GTA6 v0.2.0
+          tag_name: EXEVI_GTA6-v0.3.0
+          name: EXEVI_GTA6 v0.3.0
           body: |
-            New graphical Windows launcher built with WPF.
-            The launcher does not directly execute game_scarlett_master.exe. It can hand the game folder to a separately configured OpenScarlett runner.
-            GTA VI compatibility is not verified. No game files or compatibility-layer binaries are included.
+            Redesigned graphical Windows launcher.
+            Adds CLOSE and LAUNCH GAME controls, selectable game/OpenScarlett folders, persistent graphics preference presets and individual graphics categories, plus responsive background launching and local logs.
+            Graphics preferences are saved by the launcher but are not yet applied to the game. GTA VI compatibility is not verified. No game files or compatibility-layer binaries are included.
           draft: false
           prerelease: true
           files: EXEVI_GTA6-Windows.zip
