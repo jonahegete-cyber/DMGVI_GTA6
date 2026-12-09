@@ -1,0 +1,46 @@
+name: Expand Phase 1 source archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/expand-phase1-archive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Expand source files and remove archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f MacBridge-Phase1.zip
+          unzip -q MacBridge-Phase1.zip -d .
+          test -d MacBridge
+          test -n "$(find MacBridge -type f -print -quit)"
+          rm MacBridge-Phase1.zip
+          echo "Expanded files:"
+          find MacBridge -type f | sort
+
+      - name: Commit expanded files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A MacBridge MacBridge-Phase1.zip
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Expand Phase 1 source files and remove ZIP archive"
+          git push
