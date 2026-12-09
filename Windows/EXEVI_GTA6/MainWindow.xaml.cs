@@ -6,24 +6,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace EXEVI_GTA6;
+namespace DMGVI_GTA6;
 
 public partial class MainWindow : Window
 {
     private readonly string _settingsFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "EXEVI_GTA6", "settings.json");
-    private string _gameFolder = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-    private string? _layerFolder;
+        "DMGVI_GTA6", "settings.json");
+    private string _gameFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     private bool _loadingSettings;
-    private bool _launching;
-
-    private string LayerFolder => _layerFolder
-        ?? Environment.GetEnvironmentVariable("OPENSCARLETT_DIR")
-        ?? Path.Combine(AppContext.BaseDirectory, "OpenScarlett");
-
-    private string RunnerPath => Path.Combine(LayerFolder, "tools", "xsl-run");
-    private bool HasGameConfig => File.Exists(Path.Combine(_gameFolder, "MicrosoftGame.config"));
 
     public MainWindow()
     {
@@ -33,142 +24,43 @@ public partial class MainWindow : Window
         RefreshStatus();
     }
 
-    private void PopulateQualityOptions()
-    {
-        foreach (var combo in SettingCombos())
-        {
-            combo.Items.Clear();
-            combo.Items.Add("DEFAULT");
-            combo.Items.Add("LOW");
-            combo.Items.Add("MEDIUM");
-            combo.Items.Add("HIGH");
-            combo.Items.Add("ULTRA");
-            combo.SelectedIndex = 0;
-        }
-    }
-
     private ComboBox[] SettingCombos() =>
     [
         TextureCombo, LightingCombo, ShadowCombo, ReflectionCombo,
         EffectsCombo, DistanceCombo, AaCombo, ResolutionCombo
     ];
 
+    private void PopulateQualityOptions()
+    {
+        foreach (var combo in SettingCombos())
+        {
+            combo.Items.Clear();
+            foreach (string value in new[] { "DEFAULT", "LOW", "MEDIUM", "HIGH", "ULTRA" })
+                combo.Items.Add(value);
+            combo.SelectedIndex = 0;
+        }
+    }
+
     private void RefreshStatus()
     {
-        bool gameReady = HasGameConfig;
-        bool layerReady = File.Exists(RunnerPath);
         GameFolderText.Text = _gameFolder;
-        GameStatus.Text = gameReady
-            ? "MicrosoftGame.config found"
-            : "MicrosoftGame.config was not found. Select the folder containing the game configuration.";
-        LayerStatus.Text = layerReady
-            ? "OpenScarlett xsl-run found"
-            : "Runner missing. Select your built OpenScarlett folder; it must contain tools\\xsl-run.";
-        StatusText.Text = gameReady && layerReady
-            ? "Game folder and compatibility runner detected."
-            : "Select the correct game folder and configure OpenScarlett.";
-        FooterText.Text = gameReady && layerReady ? "Launcher ready" : "Setup required";
-        LaunchButton.IsEnabled = gameReady && layerReady && !_launching;
+        bool exists = Directory.Exists(_gameFolder);
+        GameStatus.Text = exists ? "Folder selected and accessible" : "Folder is not available";
+        StatusText.Text = exists ? "Folder selected. Launcher interface is ready." : "Select a folder to configure the launcher.";
+        FooterText.Text = exists ? "READY" : "FOLDER NOT FOUND";
     }
 
-    private async void LaunchButton_Click(object sender, RoutedEventArgs e)
+    private void LaunchButton_Click(object sender, RoutedEventArgs e)
     {
-        RefreshStatus();
-        if (!HasGameConfig || !File.Exists(RunnerPath))
-        {
-            MessageBox.Show("Select a game folder containing MicrosoftGame.config and a built OpenScarlett folder containing tools\\xsl-run.",
-                "EXEVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        string? python = FindOnPath("py.exe") ?? FindOnPath("python.exe");
-        if (python is null)
-        {
-            MessageBox.Show("Python 3 was not found. Install Python 3 and make sure it is available on PATH.",
-                "EXEVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        Process? process = null;
-        try
-        {
-            _launching = true;
-            LaunchButton.IsEnabled = false;
-            StatusText.Text = "Starting OpenScarlett...";
-            FooterText.Text = "Launching compatibility layer";
-
-            var start = new ProcessStartInfo
-            {
-                FileName = python,
-                WorkingDirectory = _gameFolder,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-
-            if (Path.GetFileName(python).Equals("py.exe", StringComparison.OrdinalIgnoreCase))
-                start.ArgumentList.Add("-3");
-            start.ArgumentList.Add(RunnerPath);
-            start.ArgumentList.Add(_gameFolder);
-
-            process = new Process { StartInfo = start, EnableRaisingEvents = true };
-            if (!process.Start())
-                throw new InvalidOperationException("OpenScarlett could not be started.");
-
-            string logDirectory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "EXEVI_GTA6", "Logs");
-            Directory.CreateDirectory(logDirectory);
-            string logFile = Path.Combine(logDirectory, $"launch-{DateTime.Now:yyyyMMdd-HHmmss}.log");
-
-            StatusText.Text = "OpenScarlett is running. The launcher remains responsive.";
-            FooterText.Text = "Game process running";
-
-            var stdoutTask = CopyOutputAsync(process.StandardOutput, logFile + ".stdout.txt");
-            var stderrTask = CopyOutputAsync(process.StandardError, logFile + ".stderr.txt");
-            await process.WaitForExitAsync();
-            await Task.WhenAll(stdoutTask, stderrTask);
-
-            StatusText.Text = $"OpenScarlett exited with code {process.ExitCode}. Log: {logFile}";
-            FooterText.Text = $"Runner exit code: {process.ExitCode}";
-        }
-        catch (Exception ex)
-        {
-            StatusText.Text = "Launch failed. Check the setup and log.";
-            FooterText.Text = "Launch error";
-            MessageBox.Show(ex.Message, "EXEVI_GTA6 - Launch error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            process?.Dispose();
-            _launching = false;
-            RefreshStatus();
-        }
-    }
-
-    private static async Task CopyOutputAsync(StreamReader reader, string logFile)
-    {
-        while (await reader.ReadLineAsync() is { } line)
-            await File.AppendAllTextAsync(logFile, line + Environment.NewLine);
-    }
-
-    private static string? FindOnPath(string fileName)
-    {
-        string? path = Environment.GetEnvironmentVariable("PATH");
-        if (string.IsNullOrWhiteSpace(path)) return null;
-
-        foreach (string part in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-        {
-            string candidate = Path.Combine(part.Trim('"'), fileName);
-            if (File.Exists(candidate)) return candidate;
-        }
-        return null;
+        StatusText.Text = "Demo mode: this build does not start game files.";
+        FooterText.Text = "DEMO MODE";
+        MessageBox.Show("DMGVI_GTA6 launcher interface is working. This preview build does not start GTA VI or any game executable.",
+            "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void GameFolderButton_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Select the game folder containing MicrosoftGame.config" };
+        var dialog = new OpenFolderDialog { Title = "Select a folder" };
         if (dialog.ShowDialog() == true)
         {
             _gameFolder = dialog.FolderName;
@@ -183,21 +75,12 @@ public partial class MainWindow : Window
         {
             if (Directory.Exists(_gameFolder))
                 Process.Start(new ProcessStartInfo("explorer.exe", _gameFolder) { UseShellExecute = true });
+            else
+                MessageBox.Show("Select an existing folder first.", "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "EXEVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
-    private void LayerFolderButton_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFolderDialog { Title = "Select the built OpenScarlett folder" };
-        if (dialog.ShowDialog() == true)
-        {
-            _layerFolder = dialog.FolderName;
-            SaveSettings();
-            RefreshStatus();
+            MessageBox.Show(ex.Message, "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -205,22 +88,20 @@ public partial class MainWindow : Window
     {
         if (_loadingSettings || PresetCombo.SelectedItem is not ComboBoxItem selected) return;
         string preset = selected.Content?.ToString() ?? "DEFAULT";
-        foreach (var combo in SettingCombos())
-            combo.SelectedItem = preset;
+        foreach (var combo in SettingCombos()) combo.SelectedItem = preset;
         SaveSettings();
     }
 
     private void Setting_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingSettings) return;
-        SaveSettings();
+        if (!_loadingSettings) SaveSettings();
     }
 
     private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
     {
         SaveSettings();
-        FooterText.Text = "Settings saved";
-        StatusText.Text = "Your launcher preferences have been saved.";
+        FooterText.Text = "SETTINGS SAVED";
+        StatusText.Text = "Your preferences have been saved on this PC.";
     }
 
     private void SaveSettings()
@@ -232,7 +113,6 @@ public partial class MainWindow : Window
             var settings = new LauncherSettings
             {
                 GameFolder = _gameFolder,
-                LayerFolder = _layerFolder,
                 Preset = (PresetCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "DEFAULT",
                 Texture = TextureCombo.SelectedItem?.ToString() ?? "DEFAULT",
                 Lighting = LightingCombo.SelectedItem?.ToString() ?? "DEFAULT",
@@ -245,11 +125,7 @@ public partial class MainWindow : Window
             };
             File.WriteAllText(_settingsFile, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
         }
-        catch (Exception ex)
-        {
-            FooterText.Text = "Could not save settings";
-            Debug.WriteLine(ex);
-        }
+        catch (Exception ex) { FooterText.Text = "SAVE ERROR"; Debug.WriteLine(ex); }
     }
 
     private void LoadSettings()
@@ -260,12 +136,8 @@ public partial class MainWindow : Window
             if (!File.Exists(_settingsFile)) return;
             var settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(_settingsFile));
             if (settings is null) return;
-
             if (!string.IsNullOrWhiteSpace(settings.GameFolder) && Directory.Exists(settings.GameFolder))
                 _gameFolder = settings.GameFolder;
-            if (!string.IsNullOrWhiteSpace(settings.LayerFolder) && Directory.Exists(settings.LayerFolder))
-                _layerFolder = settings.LayerFolder;
-
             SelectPreset(settings.Preset);
             SetSelection(TextureCombo, settings.Texture);
             SetSelection(LightingCombo, settings.Lighting);
@@ -276,14 +148,8 @@ public partial class MainWindow : Window
             SetSelection(AaCombo, settings.AntiAliasing);
             SetSelection(ResolutionCombo, settings.ResolutionScale);
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Settings could not be loaded: {ex}");
-        }
-        finally
-        {
-            _loadingSettings = false;
-        }
+        catch (Exception ex) { Debug.WriteLine(ex); }
+        finally { _loadingSettings = false; }
     }
 
     private void SelectPreset(string? value)
@@ -291,11 +157,7 @@ public partial class MainWindow : Window
         string preset = string.IsNullOrWhiteSpace(value) ? "DEFAULT" : value;
         foreach (ComboBoxItem item in PresetCombo.Items)
         {
-            if (item.Content?.ToString() == preset)
-            {
-                PresetCombo.SelectedItem = item;
-                return;
-            }
+            if (item.Content?.ToString() == preset) { PresetCombo.SelectedItem = item; return; }
         }
         PresetCombo.SelectedIndex = 0;
     }
@@ -308,8 +170,7 @@ public partial class MainWindow : Window
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
-            DragMove();
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
@@ -317,7 +178,6 @@ public partial class MainWindow : Window
     private sealed class LauncherSettings
     {
         public string? GameFolder { get; set; }
-        public string? LayerFolder { get; set; }
         public string? Preset { get; set; }
         public string? Texture { get; set; }
         public string? Lighting { get; set; }
