@@ -13,7 +13,7 @@
    <Grid Margin="20,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <Button Content="CLOSE  ×" Style="{StaticResource QuietButton}" Click="CloseButton_Click" VerticalAlignment="Center"/>
     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Text="DMGVI_GTA6" FontSize="18" FontWeight="ExtraBold" HorizontalAlignment="Center"/><TextBlock Text="INDEPENDENT GAME LAUNCHER" FontSize="9" Foreground="#B7C6D5" FontWeight="Bold" HorizontalAlignment="Center"/></StackPanel>
-    <Button Grid.Column="2" Content="▶  LAUNCH GAME" Style="{StaticResource ActionButton}" Click="LaunchButton_Click" MinWidth="180" VerticalAlignment="Center"/>
+    <Button Grid.Column="2" Content="▶  OPEN ROCKSTAR LAUNCHER" Style="{StaticResource ActionButton}" Click="LaunchButton_Click" MinWidth="180" VerticalAlignment="Center"/>
    </Grid>
   </Border>
   <TabControl Grid.Row="1" Background="#081522" BorderThickness="0" Padding="20,8">
@@ -32,13 +32,13 @@
        <TextBlock Text="SYSTEM STATUS" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/><TextBlock Text="Installation" FontSize="22" FontWeight="Bold" Margin="0,7,0,18"/>
        <TextBlock Text="GAME FOLDER" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="GameStatus" Text="Waiting for selection" TextWrapping="Wrap" Margin="0,6,0,16"/>
        <Separator Background="#536579"/><TextBlock Text="LAUNCHER" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold" Margin="0,15,0,0"/><TextBlock Text="Interface loaded" Margin="0,6,0,14"/>
-       <TextBlock Text="This build is a launcher UI prototype. The game-start action is intentionally disabled." Foreground="#FFD18F" FontSize="11" TextWrapping="Wrap"/>
+       <TextBlock Text="Opens the official Rockstar Games Launcher. Choose a game installed and supported on this PC there." Foreground="#FFD18F" FontSize="11" TextWrapping="Wrap"/>
       </StackPanel></Border>
      </Grid></Border>
     </Grid>
    </TabItem>
    <TabItem Header="GRAPHICS SETTINGS" Foreground="#E8EEF4" Background="#142538" Padding="18,10"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="10,18,10,12">
-    <TextBlock Text="GRAPHICS SETTINGS" FontSize="27" FontWeight="ExtraBold"/><TextBlock Text="Choose a preset and save your launcher preferences." Foreground="#B7C6D5" Margin="0,5,0,20"/>
+    <TextBlock Text="GRAPHICS SETTINGS" FontSize="27" FontWeight="ExtraBold"/><TextBlock Text="Save launcher preferences. These options only affect a game when a supported game integration is added." Foreground="#B7C6D5" Margin="0,5,0,20"/>
     <Border Background="#142538" CornerRadius="9" Padding="18" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <StackPanel><TextBlock Text="GLOBAL PRESET" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/><TextBlock Text="Quality profile" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0"/></StackPanel>
      <ComboBox x:Name="PresetCombo" Grid.Column="1" SelectionChanged="PresetCombo_SelectionChanged"><ComboBoxItem Content="DEFAULT"/><ComboBoxItem Content="LOW"/><ComboBoxItem Content="MEDIUM"/><ComboBoxItem Content="HIGH"/><ComboBoxItem Content="ULTRA"/></ComboBox>
@@ -54,7 +54,7 @@
      <TextBlock Grid.Row="6" Text="Anti-Aliasing" VerticalAlignment="Center"/><ComboBox x:Name="AaCombo" Grid.Row="6" Grid.Column="1" SelectionChanged="Setting_SelectionChanged"/>
      <TextBlock Grid.Row="7" Text="Resolution Scale" VerticalAlignment="Center"/><ComboBox x:Name="ResolutionCombo" Grid.Row="7" Grid.Column="1" SelectionChanged="Setting_SelectionChanged"/>
     </Grid></Border>
-    <TextBlock Text="Settings are saved locally by this launcher. They do not modify in-game graphics." Foreground="#FFD18F" FontSize="12" TextWrapping="Wrap" Margin="2,14,2,0"/>
+    <TextBlock Text="These preferences are saved locally. They do not change GTA VI graphics or create PC compatibility." Foreground="#FFD18F" FontSize="12" TextWrapping="Wrap" Margin="2,14,2,0"/>
     <Button Content="SAVE SETTINGS" Style="{StaticResource ActionButton}" HorizontalAlignment="Right" Margin="0,15,0,0" Click="SaveSettingsButton_Click"/>
    </StackPanel></ScrollViewer></TabItem>
   </TabControl>
