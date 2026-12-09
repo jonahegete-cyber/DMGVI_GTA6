@@ -47,6 +47,8 @@ public partial class MainWindow : Window
     private void RefreshStatus()
     {
         GameFolderText.Text = _gameFolder;
+        if (FindName("GameExecutableText") is TextBlock executableLabel)
+            executableLabel.Text = string.IsNullOrWhiteSpace(_gameExecutable) ? "No .exe selected" : _gameExecutable;
         bool exists = Directory.Exists(_gameFolder);
         GameStatus.Text = exists ? "Folder selected and accessible" : "Folder is not available";
         StatusText.Text = exists ? "Folder selected. Launcher interface is ready." : "Select a folder to configure the launcher.";
