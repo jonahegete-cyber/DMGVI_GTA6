@@ -15,6 +15,7 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "DMGVI_GTA6", "settings.json");
     private string _gameFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+    private string _gameExecutable = string.Empty;
     private bool _loadingSettings;
 
     public MainWindow()
@@ -54,54 +55,56 @@ public partial class MainWindow : Window
 
     private void LaunchButton_Click(object sender, RoutedEventArgs e)
     {
-        // Start the official Rockstar Games Launcher only. The user starts their
-        // installed game from inside that launcher, so its normal account and
-        // ownership checks remain in place.
-        string? launcherPath = FindRockstarLauncher();
-        if (launcherPath is null)
+        if (string.IsNullOrWhiteSpace(_gameExecutable) || !File.Exists(_gameExecutable))
         {
-            StatusText.Text = "Rockstar Games Launcher was not found.";
-            FooterText.Text = "OFFICIAL LAUNCHER NOT FOUND";
+            StatusText.Text = "Select the game's Windows executable first.";
+            FooterText.Text = "GAME EXE NOT SELECTED";
             MessageBox.Show(
-                "Rockstar Games Launcher was not found. Install or repair the official launcher, then try again.",
+                "Choose the actual Windows game .exe with SELECT GAME EXE. DMGVI_GTA6 will then start that file directly.",
                 "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         try
         {
-            Process.Start(new ProcessStartInfo(launcherPath) { UseShellExecute = true });
-            StatusText.Text = "Rockstar Games Launcher started. Select your installed game there.";
-            FooterText.Text = "OFFICIAL LAUNCHER STARTED";
+            string? workingDirectory = Path.GetDirectoryName(_gameExecutable);
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = _gameExecutable,
+                WorkingDirectory = string.IsNullOrWhiteSpace(workingDirectory)
+                    ? Environment.CurrentDirectory
+                    : workingDirectory,
+                UseShellExecute = true
+            };
+            Process.Start(startInfo);
+            StatusText.Text = $"Started directly: {Path.GetFileName(_gameExecutable)}";
+            FooterText.Text = "GAME PROCESS STARTED";
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Could not start Rockstar Games Launcher.";
+            StatusText.Text = "Could not start the selected game executable.";
             FooterText.Text = "LAUNCH ERROR";
             MessageBox.Show(ex.Message, "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
-    private static string? FindRockstarLauncher()
+    private void SelectGameExeButton_Click(object sender, RoutedEventArgs e)
     {
-        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-
-        string[] candidates =
-        [
-            Path.Combine(programFiles, "Rockstar Games", "Launcher", "Launcher.exe"),
-            Path.Combine(programFilesX86, "Rockstar Games", "Launcher", "Launcher.exe"),
-            Path.Combine(localAppData, "Programs", "Rockstar Games", "Launcher", "Launcher.exe")
-        ];
-
-        foreach (string candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+        var dialog = new OpenFileDialog
         {
-            if (File.Exists(candidate))
-                return candidate;
-        }
+            Title = "Select the Windows game executable",
+            Filter = "Windows applications (*.exe)|*.exe",
+            CheckFileExists = true,
+            Multiselect = false
+        };
 
-        return null;
+        if (dialog.ShowDialog() == true)
+        {
+            _gameExecutable = dialog.FileName;
+            _gameFolder = Path.GetDirectoryName(_gameExecutable) ?? _gameFolder;
+            SaveSettings();
+            RefreshStatus();
+        }
     }
 
 
@@ -225,6 +228,7 @@ public partial class MainWindow : Window
             var settings = new LauncherSettings
             {
                 GameFolder = _gameFolder,
+                GameExecutable = _gameExecutable,
                 Preset = (PresetCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "DEFAULT",
                 Texture = TextureCombo.SelectedItem?.ToString() ?? "DEFAULT",
                 Lighting = LightingCombo.SelectedItem?.ToString() ?? "DEFAULT",
@@ -250,6 +254,11 @@ public partial class MainWindow : Window
             if (settings is null) return;
             if (!string.IsNullOrWhiteSpace(settings.GameFolder) && Directory.Exists(settings.GameFolder))
                 _gameFolder = settings.GameFolder;
+            if (!string.IsNullOrWhiteSpace(settings.GameExecutable) && File.Exists(settings.GameExecutable))
+            {
+                _gameExecutable = settings.GameExecutable;
+                _gameFolder = Path.GetDirectoryName(_gameExecutable) ?? _gameFolder;
+            }
             SelectPreset(settings.Preset);
             SetSelection(TextureCombo, settings.Texture);
             SetSelection(LightingCombo, settings.Lighting);
@@ -290,6 +299,7 @@ public partial class MainWindow : Window
     private sealed class LauncherSettings
     {
         public string? GameFolder { get; set; }
+        public string? GameExecutable { get; set; }
         public string? Preset { get; set; }
         public string? Texture { get; set; }
         public string? Lighting { get; set; }
