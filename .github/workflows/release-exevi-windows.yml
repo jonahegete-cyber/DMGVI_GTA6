@@ -1,11 +1,11 @@
-name: Build EXEVI_GTA6 Windows ZIP
+name: Build EXEVI_GTA6 graphical Windows app
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "Windows/launcher.cmd"
+      - "Windows/EXEVI_GTA6/**"
       - "Windows/README.md"
       - ".github/workflows/release-exevi-windows.yml"
 
@@ -13,25 +13,27 @@ permissions:
   contents: write
 
 jobs:
-  package:
+  build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate launcher package
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build standalone Windows application
         shell: pwsh
         run: |
-          if (!(Test-Path "Windows/launcher.cmd")) { throw "launcher.cmd missing" }
-          if (!(Test-Path "Windows/README.md")) { throw "README.md missing" }
-          $content = Get-Content "Windows/launcher.cmd" -Raw
-          if ($content -notmatch "xsl-run") { throw "OpenScarlett launcher integration missing" }
-          if ($content -notmatch "MicrosoftGame.config") { throw "Game config validation missing" }
+          dotnet publish Windows/EXEVI_GTA6/EXEVI_GTA6.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+          if (!(Test-Path "publish/EXEVI_GTA6.exe")) { throw "EXEVI_GTA6.exe was not created" }
 
-      - name: Create ZIP
+      - name: Package release ZIP
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item Windows/launcher.cmd dist/launcher.cmd
+          Copy-Item publish/EXEVI_GTA6.exe dist/EXEVI_GTA6.exe
           Copy-Item Windows/README.md dist/README.txt
           Compress-Archive -Path dist/* -DestinationPath EXEVI_GTA6-Windows.zip -Force
           if (!(Test-Path "EXEVI_GTA6-Windows.zip")) { throw "ZIP was not created" }
@@ -39,12 +41,12 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: EXEVI_GTA6-v0.1.0
-          name: EXEVI_GTA6
+          tag_name: EXEVI_GTA6-v0.2.0
+          name: EXEVI_GTA6 v0.2.0
           body: |
-            Windows launcher using the OpenScarlett compatibility-layer launcher.
-            Extract into the game folder. OpenScarlett must be built and installed separately.
-            GTA VI compatibility is unknown; no game files are included.
+            New graphical Windows launcher built with WPF.
+            The launcher does not directly execute game_scarlett_master.exe. It can hand the game folder to a separately configured OpenScarlett runner.
+            GTA VI compatibility is not verified. No game files or compatibility-layer binaries are included.
           draft: false
           prerelease: true
           files: EXEVI_GTA6-Windows.zip
