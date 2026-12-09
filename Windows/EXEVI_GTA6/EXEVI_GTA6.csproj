@@ -1,11 +1,1 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>EXEVI_GTA6</AssemblyName>
-    <RootNamespace>EXEVI_GTA6</RootNamespace>
-  </PropertyGroup>
-</Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AssemblyName>DMGVI_GTA6</AssemblyName><RootNamespace>DMGVI_GTA6</RootNamespace></PropertyGroup></Project>
