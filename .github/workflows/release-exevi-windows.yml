@@ -1,4 +1,4 @@
-name: Build EXEVI_GTA6 graphical Windows app
+name: Build DMGVI_GTA6 Windows launcher
 
 on:
   workflow_dispatch:
@@ -23,30 +23,34 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Build standalone Windows application
+      - name: Publish standalone Windows x64 app
         shell: pwsh
         run: |
-          dotnet publish Windows/EXEVI_GTA6/EXEVI_GTA6.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
-          if (!(Test-Path "publish/EXEVI_GTA6.exe")) { throw "EXEVI_GTA6.exe was not created" }
+          dotnet publish Windows/EXEVI_GTA6/EXEVI_GTA6.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          if (!(Test-Path "publish/DMGVI_GTA6.exe")) { throw "DMGVI_GTA6.exe was not created" }
 
-      - name: Package release ZIP
+      - name: Create ZIP
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item publish/EXEVI_GTA6.exe dist/EXEVI_GTA6.exe
+          Copy-Item publish/DMGVI_GTA6.exe dist/DMGVI_GTA6.exe
           Copy-Item Windows/README.md dist/README.txt
-          Compress-Archive -Path dist/* -DestinationPath EXEVI_GTA6-Windows.zip -Force
-          if (!(Test-Path "EXEVI_GTA6-Windows.zip")) { throw "ZIP was not created" }
+          Compress-Archive -Path dist/* -DestinationPath DMGVI_GTA6-Windows.zip -Force
+          if (!(Test-Path "DMGVI_GTA6-Windows.zip")) { throw "ZIP was not created" }
+          $archive = [System.IO.Compression.ZipFile]::OpenRead("DMGVI_GTA6-Windows.zip")
+          try {
+            if (-not ($archive.Entries.FullName -contains "DMGVI_GTA6.exe")) { throw "EXE missing from ZIP" }
+          } finally { $archive.Dispose() }
 
-      - name: Publish release
+      - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: EXEVI_GTA6-v0.3.0
-          name: EXEVI_GTA6 v0.3.0
+          tag_name: DMGVI_GTA6-v0.4.0
+          name: DMGVI_GTA6 v0.4.0
           body: |
-            Redesigned graphical Windows launcher.
-            Adds CLOSE and LAUNCH GAME controls, selectable game/OpenScarlett folders, persistent graphics preference presets and individual graphics categories, plus responsive background launching and local logs.
-            Graphics preferences are saved by the launcher but are not yet applied to the game. GTA VI compatibility is not verified. No game files or compatibility-layer binaries are included.
+            Custom Windows launcher interface redesign.
+            Includes a native WPF window, HOME screen, folder selection, saved graphics preference presets, startup diagnostics, and a self-contained x64 executable.
+            This preview build is an interface prototype. The LAUNCH GAME button does not start game files. Graphics preferences are local launcher settings only.
           draft: false
           prerelease: true
-          files: EXEVI_GTA6-Windows.zip
+          files: DMGVI_GTA6-Windows.zip
