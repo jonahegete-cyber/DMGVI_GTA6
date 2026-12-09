@@ -1,0 +1,40 @@
+name: Build
+
+# Erzeugt ein Release-Build von "macbridge" auf einem macOS-Runner und legt es
+# als herunterladbares Artefakt ab. Start manuell (Actions-Tab -> "Build" -> "Run workflow")
+# oder automatisch bei Versions-Tags wie v0.0.1.
+#
+# WICHTIG: Das Artefakt ist NICHT signiert und NICHT notarisiert und nur für den
+# Architekturtyp des Runners gebaut. Es ist ein Entwickler-Build, kein Release.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Release-Build (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift-Version anzeigen
+        run: swift --version
+      - name: Release-Build
+        run: swift build -c release
+      - name: Artefakt vorbereiten
+        run: |
+          mkdir -p dist
+          cp .build/release/macbridge dist/macbridge
+          file dist/macbridge
+          shasum -a 256 dist/macbridge > dist/macbridge.sha256
+          cat dist/macbridge.sha256
+      - name: Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: macbridge-macos-${{ runner.arch }}-unsigned
+          path: dist/
+          if-no-files-found: error

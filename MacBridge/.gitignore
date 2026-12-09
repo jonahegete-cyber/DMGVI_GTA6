@@ -1,0 +1,32 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+
+# Build-Ausgaben dieses Projekts
+dist/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editoren und IDEs
+.idea/
+.vscode/
+*.swp
+
+# Logs und lokale Berichte (können persönliche Daten enthalten)
+*.log
+diagnostic-report*.txt
+
+# Nie ins Repository: Spieldateien, Windows-Installer, Wine-Prefixe, proprietäre Binaries
+*.exe
+*.msi
+*.dll
+*.pak
+*.rpf
+prefixes/

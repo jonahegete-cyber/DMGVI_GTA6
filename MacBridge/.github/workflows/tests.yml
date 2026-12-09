@@ -1,0 +1,42 @@
+name: Tests
+
+# Läuft bei jedem Push auf main, bei jedem Pull Request und manuell
+# (Actions-Tab -> "Tests" -> "Run workflow").
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Tests (Linux, Swift 5.10)
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift-Version anzeigen
+        run: swift --version
+      - name: Bauen
+        run: swift build
+      - name: Tests ausführen
+        run: swift test
+      - name: Rauchtest macbridge doctor (unter Linux sind viele Werte erwartbar unbekannt)
+        run: swift run macbridge doctor
+
+  macos:
+    name: Tests (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift-Version anzeigen
+        run: swift --version
+      - name: Bauen
+        run: swift build
+      - name: Tests ausführen (inkl. echter macOS-Systemabfragen)
+        run: swift test
+      - name: Diagnosebericht ausgeben
+        run: swift run macbridge doctor
