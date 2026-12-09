@@ -24,7 +24,8 @@ jobs:
           if (!(Test-Path "Windows/launcher.cmd")) { throw "launcher.cmd missing" }
           if (!(Test-Path "Windows/README.md")) { throw "README.md missing" }
           $content = Get-Content "Windows/launcher.cmd" -Raw
-          if ($content -notmatch "game_scarlett_master.exe") { throw "Expected game executable detection missing" }
+          if ($content -notmatch "xsl-run") { throw "OpenScarlett launcher integration missing" }
+          if ($content -notmatch "MicrosoftGame.config") { throw "Game config validation missing" }
 
       - name: Create ZIP
         shell: pwsh
@@ -41,8 +42,9 @@ jobs:
           tag_name: EXEVI_GTA6-v0.1.0
           name: EXEVI_GTA6
           body: |
-            Windows launcher package. Extract into the game folder.
-            The game executable is not bundled. This launcher does not convert Xbox console code to Windows.
+            Windows launcher using the OpenScarlett compatibility-layer launcher.
+            Extract into the game folder. OpenScarlett must be built and installed separately.
+            GTA VI compatibility is unknown; no game files are included.
           draft: false
           prerelease: true
           files: EXEVI_GTA6-Windows.zip
