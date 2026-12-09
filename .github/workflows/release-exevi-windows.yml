@@ -1,0 +1,48 @@
+name: Build EXEVI_GTA6 Windows ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Windows/launcher.cmd"
+      - "Windows/README.md"
+      - ".github/workflows/release-exevi-windows.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate launcher package
+        shell: pwsh
+        run: |
+          if (!(Test-Path "Windows/launcher.cmd")) { throw "launcher.cmd missing" }
+          if (!(Test-Path "Windows/README.md")) { throw "README.md missing" }
+          $content = Get-Content "Windows/launcher.cmd" -Raw
+          if ($content -notmatch "game_scarlett_master.exe") { throw "Expected game executable detection missing" }
+
+      - name: Create ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item Windows/launcher.cmd dist/launcher.cmd
+          Copy-Item Windows/README.md dist/README.txt
+          Compress-Archive -Path dist/* -DestinationPath EXEVI_GTA6-Windows.zip -Force
+          if (!(Test-Path "EXEVI_GTA6-Windows.zip")) { throw "ZIP was not created" }
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: EXEVI_GTA6-v0.1.0
+          name: EXEVI_GTA6
+          body: |
+            Windows launcher package. Extract into the game folder.
+            The game executable is not bundled. This launcher does not convert Xbox console code to Windows.
+          draft: false
+          prerelease: true
+          files: EXEVI_GTA6-Windows.zip
