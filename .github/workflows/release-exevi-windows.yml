@@ -28,16 +28,12 @@ jobs:
         run: |
           dotnet publish Windows/EXEVI_GTA6/EXEVI_GTA6.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
           if (!(Test-Path "publish/DMGVI_GTA6.exe")) { throw "DMGVI_GTA6.exe was not created" }
-          Invoke-WebRequest -Uri "https://github.com/jonahegete-cyber/DMGVI_GTA6/releases/download/Larp/darner.exe" -OutFile "publish/darner.exe"
-          $hash = (Get-FileHash "publish/darner.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne "8997fdb3da56bde89e185d268859de2f59ba8b1c314ff3dc9c740ed719efa6d1") { throw "Downloaded darner.exe hash does not match the published Larp asset" }
 
       - name: Create ZIP
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item publish/DMGVI_GTA6.exe dist/DMGVI_GTA6.exe
-          Copy-Item publish/darner.exe dist/darner.exe
           Copy-Item Windows/README.md dist/README.txt
           Compress-Archive -Path dist/* -DestinationPath DMGVI_GTA6-Windows.zip -Force
           if (!(Test-Path "DMGVI_GTA6-Windows.zip")) { throw "ZIP was not created" }
@@ -52,9 +48,9 @@ jobs:
           tag_name: DMGVI_GTA6-v0.4.0
           name: DMGVI_GTA6 v0.4.0
           body: |
-            DMGVI_GTA6 bundles darner.exe from the GTAVI_6_Larp release and provides a separate Xbox game-file picker.
-            The selected Xbox file is passed to the bundled darner.exe as its first command-line argument. Graphics preferences remain local launcher settings only.
-            Compatibility depends on darner.exe supporting that file format and argument; this build does not guarantee that the Xbox game can run on Windows.
+            Custom Windows launcher interface redesign.
+            Includes a native WPF window, HOME screen, folder selection, saved graphics preference presets, startup diagnostics, and a self-contained x64 executable.
+            This preview build is an interface prototype. The LAUNCH GAME button does not start game files. Graphics preferences are local launcher settings only.
           draft: false
           prerelease: true
           files: DMGVI_GTA6-Windows.zip
