@@ -2,64 +2,44 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace EXEVI_GTA6;
+namespace DMGVI_GTA6;
 
 public partial class App : Application
 {
     private static readonly string LogDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "EXEVI_GTA6", "Logs");
+        "DMGVI_GTA6", "Logs");
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        DispatcherUnhandledException += OnDispatcherUnhandledException;
-        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
-        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
-
+        DispatcherUnhandledException += (_, args) =>
+        {
+            WriteLog("UI ERROR: " + args.Exception);
+            MessageBox.Show("Launcher error: " + args.Exception.Message +
+                Environment.NewLine + Environment.NewLine + "Details: " +
+                Path.Combine(LogDirectory, "startup.log"),
+                "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
+            args.Handled = true;
+        };
         try
         {
-            WriteLog("Application startup started.");
+            WriteLog("Startup started.");
             var window = new MainWindow();
             MainWindow = window;
             window.Show();
-            WriteLog("MainWindow created and shown successfully.");
+            WriteLog("Main window shown.");
         }
         catch (Exception ex)
         {
-            WriteLog("FATAL STARTUP ERROR:\n" + ex);
-            MessageBox.Show(
-                "EXEVI_GTA6 konnte sein Fenster nicht öffnen.\n\n" +
-                ex.Message + "\n\nVollständiger Fehlerbericht:\n" +
+            WriteLog("FATAL STARTUP ERROR: " + ex);
+            MessageBox.Show("DMGVI_GTA6 could not open its window." +
+                Environment.NewLine + Environment.NewLine + ex.Message +
+                Environment.NewLine + Environment.NewLine + "Log: " +
                 Path.Combine(LogDirectory, "startup.log"),
-                "EXEVI_GTA6 - Startfehler",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+                "DMGVI_GTA6 - Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
-    }
-
-    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
-    {
-        WriteLog("UI ERROR:\n" + e.Exception);
-        MessageBox.Show(
-            "Im Launcher ist ein Fehler aufgetreten:\n\n" + e.Exception.Message +
-            "\n\nDetails stehen in startup.log.",
-            "EXEVI_GTA6 - Fehler",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
-        e.Handled = true;
-    }
-
-    private static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
-    {
-        WriteLog("UNHANDLED ERROR:\n" + e.ExceptionObject);
-    }
-
-    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
-    {
-        WriteLog("BACKGROUND TASK ERROR:\n" + e.Exception);
-        e.SetObserved();
     }
 
     private static void WriteLog(string message)
@@ -67,13 +47,10 @@ public partial class App : Application
         try
         {
             Directory.CreateDirectory(LogDirectory);
-            File.AppendAllText(
-                Path.Combine(LogDirectory, "startup.log"),
-                $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}{Environment.NewLine}");
+            File.AppendAllText(Path.Combine(LogDirectory, "startup.log"),
+                "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "] " +
+                message + Environment.NewLine + Environment.NewLine);
         }
-        catch
-        {
-            // Logging must never prevent the launcher from opening.
-        }
+        catch { }
     }
 }
