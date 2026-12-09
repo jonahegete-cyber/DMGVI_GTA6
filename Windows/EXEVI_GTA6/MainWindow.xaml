@@ -37,6 +37,28 @@
      </Grid></Border>
     </Grid>
    </TabItem>
+   <TabItem Header="DEVICE CHECK" Foreground="#E8EEF4" Background="#142538" Padding="18,10">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="18">
+     <TextBlock Text="DEVICE CHECK" FontSize="27" FontWeight="ExtraBold"/>
+     <TextBlock Text="Basic Windows hardware information and an XInput controller detection test." Foreground="#B7C6D5" Margin="0,5,0,20"/>
+     <Border Background="#142538" CornerRadius="9" Padding="20">
+      <StackPanel>
+       <TextBlock Text="OPERATING SYSTEM" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/>
+       <TextBlock x:Name="DeviceOsText" Text="Checking..." FontSize="16" Margin="0,5,0,16" TextWrapping="Wrap"/>
+       <TextBlock Text="PROCESSOR" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/>
+       <TextBlock x:Name="DeviceCpuText" Text="Checking..." FontSize="16" Margin="0,5,0,16"/>
+       <TextBlock Text="MEMORY" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/>
+       <TextBlock x:Name="DeviceMemoryText" Text="Checking..." FontSize="16" Margin="0,5,0,18"/>
+       <Separator Background="#536579" Margin="0,0,0,16"/>
+       <TextBlock Text="CONTROLLER TEST" Foreground="#B7C6D5" FontSize="10" FontWeight="Bold"/>
+       <TextBlock Text="Checks connected XInput controllers (such as many Xbox-compatible controllers)." Foreground="#E4EDF3" TextWrapping="Wrap" Margin="0,6,0,12"/>
+       <Button Content="CHECK CONTROLLER" Style="{StaticResource ActionButton}" HorizontalAlignment="Left" Click="CheckControllerButton_Click"/>
+       <TextBlock x:Name="ControllerStatusText" Text="Not checked yet." Foreground="#FFD18F" TextWrapping="Wrap" Margin="0,12,0,0"/>
+      </StackPanel>
+     </Border>
+     <TextBlock Text="This is a hardware diagnostic only. It does not add controller support to GTA VI or make an Xbox game build run on Windows. The graphics controls are still saved preferences, not active game settings." Foreground="#FFD18F" FontSize="12" TextWrapping="Wrap" Margin="2,16,2,0"/>
+    </StackPanel></ScrollViewer>
+   </TabItem>
    <TabItem Header="GRAPHICS SETTINGS" Foreground="#E8EEF4" Background="#142538" Padding="18,10"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="10,18,10,12">
     <TextBlock Text="GRAPHICS SETTINGS" FontSize="27" FontWeight="ExtraBold"/><TextBlock Text="Save launcher preferences. These options only affect a game when a supported game integration is added." Foreground="#B7C6D5" Margin="0,5,0,20"/>
     <Border Background="#142538" CornerRadius="9" Padding="18" Margin="0,0,0,12"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
