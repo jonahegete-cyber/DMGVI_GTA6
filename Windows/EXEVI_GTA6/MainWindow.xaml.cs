@@ -52,10 +52,54 @@ public partial class MainWindow : Window
 
     private void LaunchButton_Click(object sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Demo mode: this build does not start game files.";
-        FooterText.Text = "DEMO MODE";
-        MessageBox.Show("DMGVI_GTA6 launcher interface is working. This preview build does not start GTA VI or any game executable.",
-            "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Information);
+        // Start the official Rockstar Games Launcher only. The user starts their
+        // installed game from inside that launcher, so its normal account and
+        // ownership checks remain in place.
+        string? launcherPath = FindRockstarLauncher();
+        if (launcherPath is null)
+        {
+            StatusText.Text = "Rockstar Games Launcher was not found.";
+            FooterText.Text = "OFFICIAL LAUNCHER NOT FOUND";
+            MessageBox.Show(
+                "Rockstar Games Launcher was not found. Install or repair the official launcher, then try again.",
+                "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(launcherPath) { UseShellExecute = true });
+            StatusText.Text = "Rockstar Games Launcher started. Select your installed game there.";
+            FooterText.Text = "OFFICIAL LAUNCHER STARTED";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Could not start Rockstar Games Launcher.";
+            FooterText.Text = "LAUNCH ERROR";
+            MessageBox.Show(ex.Message, "DMGVI_GTA6", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private static string? FindRockstarLauncher()
+    {
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+        string[] candidates =
+        [
+            Path.Combine(programFiles, "Rockstar Games", "Launcher", "Launcher.exe"),
+            Path.Combine(programFilesX86, "Rockstar Games", "Launcher", "Launcher.exe"),
+            Path.Combine(localAppData, "Programs", "Rockstar Games", "Launcher", "Launcher.exe")
+        ];
+
+        foreach (string candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (File.Exists(candidate))
+                return candidate;
+        }
+
+        return null;
     }
 
     private void GameFolderButton_Click(object sender, RoutedEventArgs e)
