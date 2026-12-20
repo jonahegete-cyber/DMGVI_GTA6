@@ -1,0 +1,52 @@
+name: Deploy Leonida Mobile Game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'leonida-3d-upload.zip'
+      - '.github/workflows/deploy-leonida-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract uploaded game ZIP
+        run: |
+          mkdir -p mobile
+          unzip -o leonida-3d-upload.zip -d /tmp/leonida-source
+          cp -a /tmp/leonida-source/leonida-3d/. mobile/
+          rm leonida-3d-upload.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mobile leonida-3d-upload.zip
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add extracted Leonida mobile browser game'
+            git push
+          fi
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: mobile
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
