@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff2a85" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Leonida Open World 3D</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud-top">
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="120" height="120"></canvas>
+      <div id="district-label">Vice City Beach</div>
+    </div>
+    <div id="stats-wrap">
+      <div id="money">$500</div>
+      <div id="stars"></div>
+      <div id="mission-box">Mission: Gehe zum pinken Marker</div>
+      <div id="time-box">14:00</div>
+    </div>
+  </div>
+
+  <button id="btn-phone" class="hud-icon-btn" aria-label="Smartphone">📱</button>
+
+  <div id="phone-modal" class="hidden">
+    <div id="phone-screen">
+      <div class="phone-header">
+        <span>LEONIDA OS</span>
+        <button id="btn-phone-close">✕</button>
+      </div>
+      <div class="phone-body">
+        <p><strong>Ort:</strong> <span id="phone-district">Vice City</span></p>
+        <p><strong>Guthaben:</strong> <span id="phone-money">$500</span></p>
+        <p><strong>Wetter:</strong> <span id="phone-weather">Sonnig</span></p>
+        <button id="btn-mission-start" class="phone-btn">Nächste Mission starten</button>
+        <button id="btn-weather-toggle" class="phone-btn">Wetter wechseln</button>
+        <button id="btn-time-skip" class="phone-btn">6 Std. vorspulen</button>
+        <button id="btn-respawn" class="phone-btn">Zum Strand porten</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch-controls">
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div id="joystick-stick"></div>
+      </div>
+    </div>
+    <div id="look-zone"></div>
+    <div id="action-buttons">
+      <button id="btn-jump" class="ctrl-btn">SPRUNG</button>
+      <button id="btn-sprint" class="ctrl-btn">RENNEN</button>
+      <button id="btn-enter" class="ctrl-btn hidden">EINSTEIGEN</button>
+      <button id="btn-exit" class="ctrl-btn hidden">AUSSTEIGEN</button>
+      <button id="btn-interact" class="ctrl-btn hidden">AKTION</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
